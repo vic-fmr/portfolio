@@ -1,104 +1,154 @@
+import { useState } from "react";
 import { ACADEMIC_TIMELINE } from "../data";
-import { motion } from "motion/react";
-import { GraduationCap, CheckCircle, Clock, CalendarRange, BookOpen } from "lucide-react";
+import { GraduationCap, CheckCircle, Clock, BookOpen } from "lucide-react";
 
 export default function AcademicTimeline() {
+  const defaultOpenPeriod = ACADEMIC_TIMELINE.find((m) => m.status === "current")?.period;
+  const [openPeriods, setOpenPeriods] = useState<string[]>(
+    defaultOpenPeriod ? [defaultOpenPeriod] : []
+  );
+
+  const togglePeriod = (period: string) => {
+    setOpenPeriods((prev) =>
+      prev.includes(period) ? prev.filter((p) => p !== period) : [...prev, period]
+    );
+  };
+
   return (
     <div id="academic-timeline" className="space-y-8">
-      <div className="border-b border-zinc-800 pb-4">
-        <h2 className="text-xl md:text-2xl font-bold text-white tracking-tight flex items-center gap-2">
-          <GraduationCap size={20} className="text-indigo-400" />
-          <span>Estrutura Curricular & Grade de ADS</span>
+      <div className="border-b border-zinc-800 pb-5 space-y-1.5">
+        <h2
+          id="formacao-heading"
+          className="text-2xl sm:text-3xl font-display font-bold text-white tracking-tight flex items-center gap-2.5"
+        >
+          <GraduationCap size={22} className="text-indigo-400" aria-hidden="true" />
+          <span>Formação em ADS</span>
         </h2>
-        <p className="text-xs text-zinc-400 mt-1 font-mono">
-          Acompanhamento semestral focado em Análise e Desenvolvimento de Sistemas.
+        <p className="text-sm text-zinc-400">
+          Acompanhamento semestral da graduação em Análise e Desenvolvimento de Sistemas. Clique em um período para expandir as disciplinas.
         </p>
       </div>
 
-      <div className="relative border-l border-zinc-800 ml-4 md:ml-6 pl-6 space-y-10 py-2">
+      <div className="space-y-3">
         {ACADEMIC_TIMELINE.map((milestone, idx) => {
           const isCompleted = milestone.status === "completed";
           const isCurrent = milestone.status === "current";
+          const isOpen = openPeriods.includes(milestone.period);
+          const btnId = `timeline-btn-${idx}`;
+          const panelId = `timeline-panel-${idx}`;
 
           return (
-            <motion.div
-              initial={{ opacity: 0, x: -10 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.4, delay: idx * 0.1 }}
+            <div
               key={milestone.period}
-              className="relative space-y-3"
+              data-open={isOpen ? "true" : "false"}
+              className="t-acc rounded-2xl border border-zinc-800 bg-zinc-900/50 transition-colors hover:border-zinc-700"
             >
-              {/* Point indicator in timeline path */}
-              <div className="absolute -left-[31px] md:-left-[39px] top-1.5 flex items-center justify-center">
-                {isCompleted ? (
-                  <div className="w-4 h-4 rounded-full bg-emerald-500 flex items-center justify-center ring-4 ring-emerald-500/10 shadow-sm shadow-emerald-500/50">
-                    <CheckCircle size={10} className="text-white" />
-                  </div>
-                ) : isCurrent ? (
-                  <div className="w-5 h-5 rounded-full bg-indigo-500 flex items-center justify-center ring-4 ring-indigo-500/20 shadow-sm shadow-indigo-500/50 animate-pulse">
-                    <Clock size={11} className="text-white" />
-                  </div>
-                ) : (
-                  <div className="w-4 h-4 rounded-full bg-zinc-800 border border-zinc-750 flex items-center justify-center ring-4 ring-zinc-900/50">
-                    <div className="w-1.5 h-1.5 rounded-full bg-zinc-600" />
-                  </div>
-                )}
-              </div>
+              <h3>
+                <button
+                  id={btnId}
+                  type="button"
+                  aria-expanded={isOpen}
+                  aria-controls={panelId}
+                  onClick={() => togglePeriod(milestone.period)}
+                  className="t-acc-head w-full flex items-center justify-between gap-4 p-5 min-h-[60px] text-left cursor-pointer rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
+                >
+                  <div className="flex flex-wrap items-center gap-3 min-w-0">
+                    {isCompleted ? (
+                      <span
+                        className="w-6 h-6 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 inline-flex items-center justify-center shrink-0"
+                        aria-hidden="true"
+                      >
+                        <CheckCircle size={13} />
+                      </span>
+                    ) : isCurrent ? (
+                      <span
+                        className="w-6 h-6 rounded-full bg-indigo-500/20 border border-indigo-500/40 text-indigo-300 inline-flex items-center justify-center shrink-0"
+                        aria-hidden="true"
+                      >
+                        <Clock size={13} />
+                      </span>
+                    ) : (
+                      <span
+                        className="w-6 h-6 rounded-full bg-zinc-800 border border-zinc-700 inline-flex items-center justify-center shrink-0"
+                        aria-hidden="true"
+                      >
+                        <span className="w-2 h-2 rounded-full bg-zinc-500" />
+                      </span>
+                    )}
 
-              {/* Box Info */}
-              <div className="space-y-2 p-5 bg-zinc-900/40 rounded-xl border border-zinc-850 hover:border-zinc-800 transition-colors">
-                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
-                  <div className="flex items-center gap-2">
-                    <span className="text-xs font-mono font-bold text-indigo-400 tracking-wider">
+                    <span className="text-xs font-mono font-semibold text-indigo-300 shrink-0">
                       {milestone.period}
                     </span>
-                    <h3 className="text-base font-bold text-white tracking-tight">
+
+                    <span className="text-base font-display font-semibold text-white">
                       {milestone.semesterName}
-                    </h3>
+                    </span>
                   </div>
 
-                  {/* Period Status Badge */}
-                  <span className={`text-[9px] font-mono px-2 py-0.5 rounded uppercase tracking-wider font-semibold w-fit ${
-                    isCompleted
-                      ? "bg-emerald-500/10 text-emerald-400 border border-emerald-500/10"
-                      : isCurrent
-                      ? "bg-indigo-500/10 text-indigo-400 border border-indigo-500/15"
-                      : "bg-zinc-850 text-zinc-500 border border-zinc-800"
-                  }`}>
-                    {isCompleted ? "Concluído" : isCurrent ? "Cursando Atualmente" : "Planejado"}
-                  </span>
-                </div>
+                  <div className="flex items-center gap-3 shrink-0">
+                    <span
+                      className={`hidden sm:inline-flex text-xs font-mono px-2.5 py-0.5 rounded-full border ${
+                        isCompleted
+                          ? "bg-emerald-500/10 text-emerald-300 border-emerald-500/20"
+                          : isCurrent
+                          ? "bg-indigo-500/15 text-indigo-300 border-indigo-500/25"
+                          : "bg-zinc-850 text-zinc-400 border-zinc-800"
+                      }`}
+                    >
+                      {isCompleted ? "Concluído" : isCurrent ? "Cursando" : "Planejado"}
+                    </span>
 
-                <p className="text-xs text-zinc-400 leading-relaxed font-sans mt-1">
-                  {milestone.description}
-                </p>
-
-                {/* Micro courses indicators */}
-                <div className="pt-3 border-t border-zinc-805/40 mt-3 space-y-2">
-                  <div className="flex items-center gap-1.5 text-[10px] font-mono text-zinc-500">
-                    <BookOpen size={11} />
-                    <span>Disciplinas Centrais:</span>
-                  </div>
-                  
-                  <div className="flex flex-wrap gap-1.5">
-                    {milestone.courses.map((course) => (
-                      <span
-                        key={course}
-                        className={`text-[10px] font-mono px-2 py-0.7 rounded-md ${
-                          isCompleted
-                            ? "bg-zinc-800/50 text-zinc-300"
-                            : isCurrent
-                            ? "bg-indigo-950/20 text-indigo-350 border border-indigo-500/5"
-                            : "bg-zinc-900/20 text-zinc-500"
-                        }`}
+                    <span className="t-acc-chevron text-zinc-400" aria-hidden="true">
+                      <svg
+                        width="16"
+                        height="16"
+                        viewBox="0 0 16 16"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.75"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
                       >
-                        {course}
-                      </span>
-                    ))}
+                        <path d="M4 6.5L8 10.5L12 6.5" />
+                      </svg>
+                    </span>
+                  </div>
+                </button>
+              </h3>
+
+              <div
+                id={panelId}
+                role="region"
+                aria-labelledby={btnId}
+                className="t-acc-panel"
+              >
+                <div className="t-acc-panel-inner">
+                  <div className="px-5 pb-5 pt-1 border-t border-zinc-800/70 space-y-4">
+                    <p className="text-sm text-zinc-300 leading-relaxed pt-3">
+                      {milestone.description}
+                    </p>
+
+                    <div className="space-y-2.5">
+                      <div className="flex items-center gap-1.5 text-xs font-mono text-zinc-400">
+                        <BookOpen size={13} aria-hidden="true" />
+                        <span>Disciplinas ({milestone.courses.length})</span>
+                      </div>
+
+                      <div className="flex flex-wrap gap-2">
+                        {milestone.courses.map((course) => (
+                          <span
+                            key={course}
+                            className="text-xs font-mono px-2.5 py-1 rounded-lg bg-zinc-950 text-zinc-200 border border-zinc-800"
+                          >
+                            {course}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>
-            </motion.div>
+            </div>
           );
         })}
       </div>

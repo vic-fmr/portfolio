@@ -1,162 +1,249 @@
-import { PERSONAL_INFO } from "../data";
-import { Github, Linkedin, Mail, MapPin, GraduationCap, FileDown } from "lucide-react";
+import { useEffect, useState } from "react";
+import {
+  FileDown,
+  Github,
+  GraduationCap,
+  Linkedin,
+  Mail,
+  MapPin,
+  Pause,
+  Play,
+  Sparkles,
+} from "lucide-react";
 import { motion } from "motion/react";
+import { PERSONAL_INFO, SKILLS } from "../data";
+import FluxLines from "./react-bits-components/FluxLines";
+import RefineFrame from "./react-bits-components/RefineFrame";
 
-export default function Header() {
-  const handleExportPDF = () => {
-    window.print();
-  };
-  const containerVariants = {
-    hidden: { opacity: 0, y: -20 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: {
-        duration: 0.6,
-        staggerChildren: 0.15,
-      },
-    },
-  };
+interface HeaderProps {
+  onOpenChat: () => void;
+}
 
-  const itemVariants = {
-    hidden: { opacity: 0, y: 10 },
-    visible: { opacity: 1, y: 0, transition: { duration: 0.4 } },
-  };
+export default function Header({ onOpenChat }: HeaderProps) {
+  const [isFluxPaused, setIsFluxPaused] = useState(false);
+  const [canRenderFlux, setCanRenderFlux] = useState(false);
+
+  useEffect(() => {
+    const desktopQuery = window.matchMedia("(min-width: 1024px)");
+    const updateViewport = () => setCanRenderFlux(desktopQuery.matches);
+
+    updateViewport();
+    desktopQuery.addEventListener("change", updateViewport);
+
+    return () => desktopQuery.removeEventListener("change", updateViewport);
+  }, []);
+
+  const navLinks = [
+    { href: "#projetos", label: "Projetos" },
+    { href: "#github", label: "GitHub" },
+    { href: "#stack", label: "Stack" },
+    { href: "#formacao", label: "Formação" },
+  ];
+
+  const featuredSkills = SKILLS.filter((skill) => skill.isFeatured).slice(0, 4);
 
   return (
-    <motion.header
+    <header
       id="portfolio-header"
-      variants={containerVariants}
-      initial="hidden"
-      animate="visible"
-      className="relative z-10 w-full mb-10 pt-8 border-b border-zinc-800 pb-8"
+      className="relative isolate flex min-h-svh w-full flex-col overflow-hidden border-b border-zinc-800/80"
     >
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-        {/* Left Side: Avatar Photo + Bio Block */}
-        <div className="flex flex-col sm:flex-row gap-6 items-start sm:items-center max-w-3xl">
+      <div className="hero-flux-background absolute inset-0 z-0" aria-hidden="true">
+        {canRenderFlux && (
+          <FluxLines
+            className="absolute inset-0"
+            colors={["#881337", "#be123c", "#fda4af", "#fff1f2"]}
+            speed={0.1}
+            turbulence={0.55}
+            shimmer={1.2}
+            glow={1.35}
+            opacity={0.58}
+            mouseStrength={0.25}
+            clickSwirl={false}
+            intro={false}
+            dpr={0.75}
+            paused={isFluxPaused}
+          />
+        )}
+      </div>
 
-          {/* Profile Photo Wrapper - EXTREMELY EASY TO CUSTOMIZE:
-              To use your own local photo, just upload it and replace the 'src' below with your file path:
-              e.g., src="/src/minha_foto.jpg" or src="https://suafoto.com/link"
-          */}
-          <motion.div
-            variants={itemVariants}
-            className="relative shrink-0 select-none group"
+      <nav
+        aria-label="Navegação principal"
+        className="relative z-20 border-b border-white/10 no-print"
+      >
+        <div className="mx-auto flex max-w-6xl flex-col gap-2 px-5 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-8 sm:py-3.5">
+          <a
+            href="#portfolio-header"
+            className="w-fit rounded font-display text-base font-bold tracking-tight text-white transition-colors hover:text-indigo-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
           >
-            <div className="absolute -inset-0.5 bg-gradient-to-r from-indigo-500 to-purple-500 rounded-2xl blur opacity-20 group-hover:opacity-40 transition duration-300" />
-            <div className="relative w-24 h-24 sm:w-28 sm:h-28 rounded-2xl overflow-hidden border border-zinc-750 bg-zinc-900 flex items-center justify-center">
-              <img
-                src="/profile.webp"
-                alt={PERSONAL_INFO.name}
-                width={112}
-                height={112}
-                className="w-full h-full object-cover rounded-2xl"
-              />
-              <div
-                id="fallback-avatar"
-                className="hidden flex flex-col items-center justify-center text-center p-2"
+            Victor F. Marques
+          </a>
+
+          <div className="flex flex-wrap items-center gap-1 sm:gap-2">
+            {navLinks.map((item) => (
+              <a
+                key={item.href}
+                href={item.href}
+                className="inline-flex min-h-11 items-center rounded-lg px-3 py-2 text-sm text-zinc-200 transition-colors hover:bg-white/5 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
               >
-                <GraduationCap className="text-indigo-400 mb-1" size={24} />
-                <span className="text-sm font-display font-black text-white">VM</span>
-                <span className="text-[9px] font-mono text-zinc-500">Open Source</span>
-              </div>
-            </div>
+                {item.label}
+              </a>
+            ))}
 
-            {/* Decorative Overlay Tip for user instruction */}
-            <div className="absolute -bottom-1.5 right-1.5 bg-zinc-900 border border-zinc-750 text-[8px] font-mono text-zinc-400 group-hover:text-white px-1.5 py-0.5 rounded shadow-lg transition-colors cursor-help" title="Edite o arquivo '/src/components/Header.tsx' para substituir esta URL por sua foto pessoal!">
-              FOTO ✎
-            </div>
-          </motion.div>
-
-          {/* Texts Info Column */}
-          <div className="space-y-3">
-            <motion.div
-              variants={itemVariants}
-              className="inline-flex items-center gap-2 px-3 py-1 text-xs font-mono font-medium tracking-wide text-indigo-400 bg-indigo-500/10 rounded-full border border-indigo-500/20"
+            <button
+              type="button"
+              onClick={onOpenChat}
+              className="ml-1 inline-flex min-h-11 items-center gap-2 rounded-lg border border-indigo-400/30 bg-indigo-600/20 px-4 py-2 text-sm font-medium text-indigo-200 transition-colors hover:bg-indigo-600 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
             >
-              <GraduationCap size={14} className="animate-pulse" />
-              <span>ADS • 4º Período • Em Desenvolvimento</span>
-            </motion.div>
-
-            <motion.h1
-              variants={itemVariants}
-              className="text-4xl sm:text-5xl font-display font-extrabold tracking-tight text-white leading-none"
-            >
-              {PERSONAL_INFO.name}
-            </motion.h1>
-
-            <motion.p
-              variants={itemVariants}
-              className="text-lg font-medium text-zinc-300 font-sans tracking-tight"
-            >
-              {PERSONAL_INFO.title}
-            </motion.p>
-
-            <motion.p
-              variants={itemVariants}
-              className="text-xs sm:text-sm text-zinc-400 leading-relaxed font-sans font-normal"
-            >
-              {PERSONAL_INFO.bio}
-            </motion.p>
+              <Sparkles size={15} aria-hidden="true" />
+              <span>Entrevistar IA</span>
+            </button>
           </div>
         </div>
+      </nav>
 
-        {/* Right Side Info Card */}
+      <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 items-center px-5 py-6 sm:px-8 sm:py-8 lg:py-6">
         <motion.div
-          variants={itemVariants}
-          className="shrink-0"
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+          className="grid w-full grid-cols-1 items-center gap-8 lg:grid-cols-[minmax(0,1.3fr)_minmax(17rem,0.7fr)] lg:gap-12"
         >
-          {/* Quick contact card */}
-          <div className="bg-zinc-900/50 backdrop-blur-md rounded-xl p-4 border border-zinc-800 space-y-3 min-w-[240px]">
-            <div className="flex items-center gap-2 text-zinc-400 text-xs font-mono">
-              <MapPin size={13} className="text-zinc-500" />
-              <span>{PERSONAL_INFO.location} • Remoto / Híbrido</span>
+          <div className="max-w-3xl">
+            <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-rose-300/20 bg-zinc-950/40 px-3 py-1 text-xs sm:text-sm text-rose-100 lg:mb-5">
+              <GraduationCap size={16} aria-hidden="true" />
+              <span>Portfólio · {PERSONAL_INFO.period} em ADS</span>
             </div>
 
-            <a
-              href={`mailto:${PERSONAL_INFO.email}`}
-              className="group flex items-center gap-2 text-zinc-300 hover:text-white text-xs font-mono transition-colors"
-            >
-              <Mail size={13} className="text-zinc-500 group-hover:text-indigo-400 transition-colors" />
-              <span className="truncate">{PERSONAL_INFO.email}</span>
-            </a>
+            <h1 className="max-w-[12ch] font-display text-4xl font-extrabold leading-[0.95] tracking-tight text-white sm:text-5xl lg:text-6xl xl:text-7xl">
+              {PERSONAL_INFO.name}
+            </h1>
 
-            <div className="flex gap-2 pt-1 border-t border-zinc-800/60 mt-2">
+            <p className="mt-3 max-w-2xl text-lg font-medium leading-snug text-zinc-100 sm:text-xl lg:mt-4">
+              {PERSONAL_INFO.title}
+            </p>
+
+            <p className="mt-3 max-w-2xl text-sm leading-relaxed text-zinc-300 sm:text-base">
+              {PERSONAL_INFO.bio}
+            </p>
+
+            <div className="mt-5 flex flex-wrap items-center gap-3 no-print lg:mt-6">
+              <button
+                type="button"
+                onClick={onOpenChat}
+                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-indigo-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950"
+              >
+                <Sparkles size={16} aria-hidden="true" />
+                <span>Conversar com Gêmeo IA</span>
+              </button>
+
+              <a
+                href="/CV-Victor_Ferreira_Marques.pdf"
+                download
+                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-white/20 bg-zinc-950/35 px-5 py-2.5 text-sm font-medium text-zinc-100 transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300"
+              >
+                <FileDown size={16} aria-hidden="true" />
+                <span>Baixar currículo</span>
+              </a>
+            </div>
+
+            <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-1 text-sm text-zinc-200 no-print lg:mt-5">
               <a
                 href={PERSONAL_INFO.github}
                 target="_blank"
                 rel="noreferrer"
-                className="flex-1 flex items-center justify-center gap-1.5 py-1.5 px-3 rounded-lg text-xs font-mono font-medium bg-zinc-800 hover:bg-zinc-700 text-white border border-zinc-700 transition-all hover:scale-[1.02]"
+                className="inline-flex min-h-11 items-center gap-2 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
               >
-                <Github size={12} />
-                <span>GitHub</span>
+                <Github size={16} aria-hidden="true" />
+                GitHub
               </a>
               <a
                 href={PERSONAL_INFO.linkedin}
                 target="_blank"
                 rel="noreferrer"
-                className="flex-1 flex items-center justify-center gap-1.5 py-1.5 px-3 rounded-lg text-xs font-mono font-medium bg-indigo-650 hover:bg-indigo-600 text-white border border-indigo-500/30 transition-all hover:scale-[1.02]"
+                className="inline-flex min-h-11 items-center gap-2 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
               >
-                <Linkedin size={12} />
-                <span>LinkedIn</span>
+                <Linkedin size={16} aria-hidden="true" />
+                LinkedIn
+              </a>
+              <a
+                href={`mailto:${PERSONAL_INFO.email}`}
+                className="inline-flex min-h-11 items-center gap-2 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
+              >
+                <Mail size={16} aria-hidden="true" />
+                E-mail
               </a>
             </div>
-
-            <a
-              href="/CV-Victor_Ferreira_Marques.pdf"
-              download
-              className="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-lg text-xs font-mono font-bold bg-zinc-950 hover:bg-zinc-850 text-indigo-400 border border-zinc-800 transition-all cursor-pointer no-print"
-            >
-              <FileDown size={14} />
-              <span>Baixar Currículo (PDF)</span>
-            </a>
           </div>
+
+          <aside
+            aria-label="Retrato e resumo profissional"
+            className="border-t border-white/20 pt-5 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0"
+          >
+            <RefineFrame
+              status="complete"
+              aspectRatio="1 / 1"
+              width={210}
+              radius={20}
+              background="#09090b"
+              color="#fff1f2"
+              stageDuration={180}
+              sweep={false}
+              showStatus={false}
+              labels={{ complete: `Retrato de ${PERSONAL_INFO.name}` }}
+              className="hero-portrait-frame mx-auto mb-4 ring-1 ring-rose-100/20 shadow-[0_24px_80px_rgba(136,19,55,0.24)] lg:mx-0 lg:mb-5"
+            >
+              <img
+                src="/profile.webp"
+                alt={`Retrato de ${PERSONAL_INFO.name}`}
+                width={460}
+                height={460}
+                loading="eager"
+                fetchPriority="high"
+                decoding="async"
+                className="object-cover object-center"
+              />
+            </RefineFrame>
+
+            <div>
+              <p className="text-xs text-zinc-300 sm:text-sm">Formação</p>
+              <p className="mt-1.5 font-display text-2xl font-semibold tracking-tight text-white sm:text-3xl lg:text-4xl">
+                {PERSONAL_INFO.period}
+              </p>
+              <p className="mt-1 max-w-xs text-sm leading-relaxed text-zinc-300">
+                Análise e Desenvolvimento de Sistemas
+              </p>
+            </div>
+
+            <div className="mt-4 border-t border-white/15 pt-3.5">
+              <p className="text-xs text-zinc-300 sm:text-sm">Tecnologias em destaque</p>
+              <ul className="mt-1.5 flex flex-wrap gap-x-3 gap-y-0.5">
+                {featuredSkills.map((skill) => (
+                  <li key={skill.name} className="text-sm leading-6 text-zinc-100">
+                    {skill.name}
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="mt-4 flex items-center gap-2 border-t border-white/15 pt-3.5 text-sm text-zinc-300">
+              <MapPin size={16} aria-hidden="true" />
+              <span>{PERSONAL_INFO.location} · Remoto / híbrido</span>
+            </div>
+          </aside>
         </motion.div>
       </div>
 
-      {/* Decorative gradient overlay */}
-      <div className="absolute top-0 right-1/4 w-72 h-72 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none -z-10" />
-      <div className="absolute top-10 left-10 w-48 h-48 bg-purple-500/5 rounded-full blur-3xl pointer-events-none -z-10" />
-    </motion.header>
+      {canRenderFlux && (
+        <button
+          type="button"
+          onClick={() => setIsFluxPaused((paused) => !paused)}
+          aria-label={isFluxPaused ? "Retomar animação das linhas" : "Pausar animação das linhas"}
+          aria-pressed={isFluxPaused}
+          className="absolute bottom-5 right-5 z-20 inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-zinc-950/70 text-zinc-100 transition-colors hover:bg-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 motion-reduce:hidden sm:bottom-7 sm:right-7"
+        >
+          {isFluxPaused ? <Play size={16} aria-hidden="true" /> : <Pause size={16} aria-hidden="true" />}
+        </button>
+      )}
+    </header>
   );
 }

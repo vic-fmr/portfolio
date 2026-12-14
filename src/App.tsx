@@ -3,81 +3,90 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import { useState } from "react";
+import { MotionConfig } from "motion/react";
+import { Sparkles, Cpu } from "lucide-react";
 import Header from "./components/Header";
 import ProjectsShowcase from "./components/ProjectsShowcase";
+import GitHubIntegration from "./components/GitHubIntegration";
 import SkillsGrid from "./components/SkillsGrid";
 import AcademicTimeline from "./components/AcademicTimeline";
 import TwinChatbot from "./components/TwinChatbot";
-import GitHubIntegration from "./components/GitHubIntegration";
-import { Sparkles, Terminal, Cpu } from "lucide-react";
+import { PERSONAL_INFO } from "./data";
 
 export default function App() {
+  const [isChatOpen, setIsChatOpen] = useState(false);
+
   return (
-    <div className="min-h-screen bg-zinc-950 text-zinc-150 font-sans antialiased selection:bg-indigo-500 selection:text-white pb-16">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-        {/* Header Section */}
-        <Header />
+    <MotionConfig reducedMotion="user">
+      <div className="min-h-screen bg-zinc-950 text-zinc-100 font-sans antialiased selection:bg-indigo-500 selection:text-white">
+        <a
+          href="#conteudo-principal"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:px-4 focus:py-2.5 focus:rounded-lg focus:bg-indigo-600 focus:text-white focus:text-sm focus:font-medium focus:outline-none focus:ring-2 focus:ring-white"
+        >
+          Pular para o conteúdo principal
+        </a>
 
-        {/* Main Interface Core Layout: Bento Grid or Two Column on Large Screens */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <Header onOpenChat={() => setIsChatOpen(true)} />
 
-          {/* Left Column: Academic Projects, Skills, and Curriculum Schedule */}
-          <div className="lg:col-span-7 space-y-12">
-
-            {/* Academic Projects Showcase Section */}
-            <section id="academic-projects" className="scroll-mt-6">
+        <div className="max-w-5xl mx-auto px-5 sm:px-8">
+          <main id="conteudo-principal" className="space-y-24 py-12 sm:py-16">
+            <section id="projetos" aria-labelledby="projetos-heading" className="scroll-mt-24">
               <ProjectsShowcase />
             </section>
 
-            {/* GitHub Profile Integration Section */}
-            <section id="github-sync" className="scroll-mt-6">
-              <GitHubIntegration />
-            </section>
-
-            {/* Curriculum Timeline & Courses Grade Section */}
-            <section id="curriculum-timeline" className="scroll-mt-6">
-              <AcademicTimeline />
-            </section>
-
-            {/* Technical Skills and Competencies Section */}
-            <section id="dev-skills" className="scroll-mt-6">
+            <section id="stack" aria-labelledby="stack-heading" className="scroll-mt-24">
               <SkillsGrid />
             </section>
 
-          </div>
+            <section id="formacao" aria-labelledby="formacao-heading" className="scroll-mt-24">
+              <AcademicTimeline />
+            </section>
 
-          {/* Right Column: Virtual Twin AI Chatbot Companion */}
-          <div className="lg:col-span-5 lg:sticky lg:top-8 space-y-6">
-            <div className="space-y-3">
-              <div className="flex items-center gap-2">
-                <Sparkles size={18} className="text-indigo-400" />
-                <h2 className="text-lg font-bold text-white tracking-tight">Faça uma Entrevista Virtual</h2>
+            {/* Closing CTA for the AI Interview Drawer */}
+            <section
+              aria-labelledby="entrevista-heading"
+              className="rounded-2xl border border-zinc-800 bg-zinc-900/50 p-8 sm:p-10 flex flex-col sm:flex-row sm:items-center justify-between gap-6 no-print"
+            >
+              <div className="space-y-2 max-w-xl">
+                <h2 id="entrevista-heading" className="text-xl sm:text-2xl font-display font-bold text-white tracking-tight">
+                  Quer saber mais sobre algum projeto ou experiência?
+                </h2>
+                <p className="text-sm text-zinc-300 leading-relaxed">
+                  Converse com meu Gêmeo Virtual treinado com os detalhes da minha trajetória em ADS, stack e entregas técnicas.
+                </p>
               </div>
-              <p className="flex items-center gap-2 text-zinc-400 text-xs font-mono">
-                <Terminal size={12} className="text-zinc-500" />
-                <span>Digite suas perguntas e obtenha respostas instantâneas!</span>
-              </p>
+              <button
+                type="button"
+                onClick={() => setIsChatOpen(true)}
+                className="inline-flex items-center justify-center gap-2 px-5 py-3 min-h-[44px] rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-medium transition-colors shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950"
+              >
+                <Sparkles size={16} aria-hidden="true" />
+                <span>Abrir Entrevista IA</span>
+              </button>
+            </section>
+          </main>
 
+          <footer className="py-10 border-t border-zinc-800 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 text-xs text-zinc-400 font-mono">
+            <div className="flex items-center gap-2">
+              <Cpu size={14} className="text-zinc-400" aria-hidden="true" />
+              <span>{PERSONAL_INFO.name} • {PERSONAL_INFO.period} de ADS</span>
             </div>
 
-            <TwinChatbot />
-
-          </div>
-
+            <div className="flex flex-wrap items-center gap-5">
+              <a
+                href={`mailto:${PERSONAL_INFO.email}`}
+                className="hover:text-white transition-colors py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 rounded"
+              >
+                {PERSONAL_INFO.email}
+              </a>
+              <span>© {new Date().getFullYear()}</span>
+            </div>
+          </footer>
         </div>
 
-        {/* Humble Footer */}
-        <footer className="pt-12 mt-16 border-t border-zinc-900 text-center flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 text-xs text-zinc-400 font-mono">
-          <div className="flex items-center justify-center sm:justify-start gap-1.5">
-            <Cpu size={12} className="text-zinc-650" />
-            <span>Victor Marques • Estudante de ADS (4º Período)</span>
-          </div>
-          <div>
-            <span>© 2026 • Portfólio IA Interativo</span>
-          </div>
-        </footer>
+        <TwinChatbot isOpen={isChatOpen} onClose={() => setIsChatOpen(false)} />
       </div>
-    </div>
+    </MotionConfig>
   );
 }
-
