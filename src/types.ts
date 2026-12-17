@@ -1,6 +1,7 @@
 export interface Project {
   id: string;
   title: string;
+  image: string;
   description: string;
   longDescription: string;
   objectives?: string; // Título / Objetivos
@@ -11,6 +12,7 @@ export interface Project {
   challenges?: string;
   solutions?: string;
   results?: string; // Resultados / Aprendizados
+  githubRepositories?: { name: string; url: string }[];
   githubUrl?: string;
   liveUrl?: string;
 }

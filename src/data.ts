@@ -16,6 +16,7 @@ export const PROJECTS: Project[] = [
   {
     id: "karaq",
     title: "KaraQ - Fila de Gerenciamento de Karaoke",
+    image: "/karaq-print.webp",
     description: "Sistema de gerenciamento de filas e sessões de Karaoke em tempo real.",
     longDescription: "O KaraQ é uma plataforma robusta para gestão de filas de Karaoke. O sistema permite a entrada de usuários em sessões, escolha de músicas via API do YouTube e o gerenciamento dinâmico da fila de espera em tempo real através de WebSockets.",
     objectives: "Automatizar o gerenciamento de filas em estabelecimentos de Karaoke, proporcionando uma experiência fluida tanto para os clientes quanto para os operadores.",
@@ -26,69 +27,42 @@ export const PROJECTS: Project[] = [
     challenges: "Sincronização em tempo real da fila entre múltiplos clientes e o servidor.",
     solutions: "Implementação de WebSockets para comunicação bidirecional e Spring Security para garantir a integridade das sessões.",
     results: "Interface altamente responsiva com atualizações instantâneas, eliminando a necessidade de recarregamento de página.",
-    githubUrl: "https://github.com",
-    liveUrl: "https://example.com"
-  },
-  {
-    id: "jira-ai",
-    title: "Jira AI Integration",
-    description: "Automatização de criação de Histórias de Usuário no Jira utilizando Inteligência Artificial.",
-    longDescription: "Desenvolvido para a Residência do Porto Digital, este sistema utiliza SpringAI para interpretar documentos técnicos e gerar automaticamente Histórias de Usuário (HUs) estruturadas diretamente no Jira através de sua API REST.",
-    objectives: "Reduzir o tempo gasto por Product Owners e analistas na criação manual de tarefas no Jira, garantindo padronização através de IA.",
-    stack: ["Spring Boot", "SpringAI", "Jira API", "Java", "JSON"],
-    role: "Desenvolvedor de Backend & IA",
-    period: "4º Período",
-    type: "academic",
-    challenges: "Mapear de forma precisa o conteúdo de documentos diversos para o formato aceito pela API do Jira.",
-    solutions: "Uso de prompts estruturados no SpringAI para extrair campos específicos e validação de schema antes do envio à API.",
-    results: "Aumento na produtividade da equipe de gestão, com criação de HUs em segundos a partir de especificações brutas.",
-    githubUrl: "https://github.com"
+    githubUrl: "https://github.com/vic-fmr/karaoke-queue-poo",
+    liveUrl: "https://karaq.vercel.app/"
   },
   {
     id: "trail",
-    title: "Trail",
-    description: "Plataforma de cursos personalizada com IA e foco em métricas de desenvolvimento.",
-    longDescription: "Projeto da Residência do Porto Digital que utiliza Next.js e C# para oferecer uma plataforma de ensino adaptativa. A IA personaliza as trilhas de aprendizado com base no desempenho e interesses do aluno, fornecendo métricas detalhadas de evolução.",
-    objectives: "Criar um ecossistema de aprendizado focado no desenvolvedor, onde a tecnologia auxilia na identificação de lacunas de conhecimento.",
-    stack: ["Next.js", "C#", ".NET", "PostgreSQL", "AI Integration"],
-    role: "Desenvolvedor Frontend",
+    title: "Trail - Trilhas de Aprendizagem",
+    image: "/trail-print.webp",
+    description: "Plataforma para organizar trilhas de aprendizagem, desafios técnicos e mentorias do Programa Residência Porto Digital.",
+    longDescription: "O Trail é uma plataforma em desenvolvimento para apoiar a gestão de trilhas de aprendizagem e desafios técnicos, conectando estudantes, mentores e gestores. O projeto faz parte do Programa Residência Porto Digital, com mentoria técnica da Avanade.",
+    objectives: "Estruturar o acompanhamento do aprendizado, desde a organização de desafios até o envio de entregas e o feedback dos mentores.",
+    stack: ["ASP.NET Core", ".NET 10", "Entity Framework Core", "SQL Server", "JWT", "Swagger / OpenAPI", "Azure App Service", "Azure SQL"],
+    role: "Desenvolvimento Full-Stack",
+    period: "Residência Porto Digital",
+    type: "academic",
+    githubRepositories: [
+      { name: "Frontend", url: "https://github.com/mxs2/trail-frontend" },
+      { name: "Backend", url: "https://github.com/mxs2/trail-backend" },
+    ],
+    liveUrl: "https://avanade-trail.vercel.app/"
+  },
+  {
+    id: "jira-ai-integration",
+    title: "Jira IA Generator",
+    image: "/jiraai-print.webp",
+    description: "Aplicação que transforma documentos de requisitos em épicos, histórias de usuário e tarefas para o Jira com apoio de IA.",
+    longDescription: "O Jira IA Generator analisa documentos de requisitos em PDF, DOCX ou TXT e sugere um backlog estruturado. Antes do envio ao Jira Cloud, usuários podem revisar, editar, adicionar ou remover as sugestões e selecionar o projeto de destino.",
+    objectives: "Reduzir o trabalho manual na criação do backlog inicial e acelerar o cadastro de novas funcionalidades no Jira.",
+    stack: ["Angular", "Spring Boot", "MariaDB", "API REST", "JWT", "Jira Cloud API", "LLM"],
+    role: "Desenvolvedor Full-Stack",
     period: "4º Período",
     type: "academic",
-    challenges: "Integrar um backend robusto em C# com um frontend dinâmico em Next.js mantendo alta performance.",
-    solutions: "Arquitetura baseada em APIs RESTful bem definidas e otimização de queries para as métricas de desenvolvimento.",
-    results: "Plataforma escalável capaz de gerar relatórios de progresso detalhados e trilhas de estudo sob medida.",
-    githubUrl: "https://github.com"
+    challenges: "Converter requisitos de documentos em sugestões consistentes e organizar a revisão antes da criação de itens no Jira.",
+    solutions: "Processamento dos documentos por um agente de IA, com uma etapa de revisão e integração autenticada com a API do Jira Cloud.",
+    githubUrl: "https://github.com/vic-fmr/jira-ai-integration",
   },
-  {
-    id: "gerador-orcamentos",
-    title: "Gerador de Orçamentos",
-    description: "CRUD completo para gerenciamento de orçamentos, clientes e serviços.",
-    longDescription: "Uma solução prática desenvolvida com Next.js e Java para automatizar o processo de orçamentação. O sistema permite o cadastro completo de clientes, catálogo de serviços e a geração dinâmica de propostas comerciais.",
-    objectives: "Centralizar a gestão de vendas e orçamentos para pequenos prestadores de serviço e empresas.",
-    stack: ["Next.js", "Java", "Spring Boot", "PostgreSQL", "Tailwind CSS"],
-    role: "Desenvolvedor Full-Stack",
-    period: "3º Período",
-    type: "personal",
-    challenges: "Gerar documentos formatados de forma consistente a partir dos dados do sistema.",
-    solutions: "Implementação de templates dinâmicos no frontend para visualização e exportação de orçamentos.",
-    results: "Simplificação do fluxo de trabalho administrativo e melhor organização da base de clientes.",
-    githubUrl: "https://github.com"
-  },
-  {
-    id: "focusflow",
-    title: "FocusFlow",
-    description: "Aplicação para gerenciamento de tempo e tarefas com persistência em nuvem.",
-    longDescription: "Gerenciador de tarefas (To-Do) e tempo desenvolvido para maximizar a produtividade. Utiliza Next.js para uma interface rápida e Supabase para autenticação e banco de dados em tempo real.",
-    objectives: "Oferecer uma ferramenta simples e poderosa para organização pessoal e foco em tarefas críticas.",
-    stack: ["Next.js", "Supabase", "TypeScript", "Tailwind CSS"],
-    role: "Desenvolvedor Full-Stack",
-    period: "3º Período",
-    type: "academic",
-    challenges: "Implementar autenticação segura e sincronização de dados entre dispositivos.",
-    solutions: "Uso do Supabase Auth e PostgreSQL Realtime para garantir que os dados estejam sempre atualizados.",
-    results: "Interface limpa e intuitiva que facilita o gerenciamento diário de atividades.",
-    githubUrl: "https://github.com"
-  }
+
 ];
 
 export const SKILLS: SkillItem[] = [

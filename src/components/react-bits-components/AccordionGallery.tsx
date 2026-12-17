@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useEffect, useState, useCallback, CSSProperties, KeyboardEvent, MouseEvent } from 'react';
+import { useRef, useEffect, useState, useCallback, CSSProperties, KeyboardEvent, MouseEvent, ReactNode } from 'react';
 import { gsap } from 'gsap';
 
 export interface AccordionGalleryItem {
@@ -8,6 +8,7 @@ export interface AccordionGalleryItem {
   label?: string;
   link?: string;
   alt?: string;
+  actions?: ReactNode;
 }
 
 export interface AccordionGalleryProps {
@@ -216,14 +217,14 @@ const AccordionGallery = ({
     >
       {items.map((item, i) => {
         const isActive = i === active;
-        const Tag = (item.link ? 'a' : 'div') as 'a';
+        const Tag = (item.link && !item.actions ? 'a' : 'div') as 'a';
         return (
           <Tag
             key={i}
             ref={(el: HTMLElement | null) => {
               panelRefs.current[i] = el;
             }}
-            className="group relative block min-w-0 min-h-0 flex-[1_1_0] cursor-pointer overflow-hidden bg-[#0a0713] no-underline outline-none [transform-style:preserve-3d] [transform-origin:center] [box-shadow:0_10px_30px_-18px_rgba(0,0,0,0.8)] focus-visible:[box-shadow:0_0_0_2px_var(--ag-accent),0_10px_30px_-18px_rgba(0,0,0,0.8)] max-[520px]:min-h-[84px] max-[520px]:!transform-none"
+            className="group relative block min-w-0 min-h-0 flex-[1_1_0] overflow-hidden bg-[#0a0713] no-underline outline-none [transform-style:preserve-3d] [transform-origin:center] [box-shadow:0_10px_30px_-18px_rgba(0,0,0,0.8)] focus-visible:[box-shadow:0_0_0_2px_var(--ag-accent),0_10px_30px_-18px_rgba(0,0,0,0.8)] max-[520px]:min-h-[84px] max-[520px]:!transform-none"
             style={
               {
                 borderRadius: `${radius}px`,
@@ -266,31 +267,43 @@ const AccordionGallery = ({
                 aria-hidden="true"
               />
             </span>
-            {showLabels && (
-              <span
-                className="pointer-events-none absolute bottom-5 left-5 right-5 z-[2] flex items-center gap-3"
-                aria-hidden="true"
+            {(showLabels || item.actions) && (
+              <div
+                className="pointer-events-none absolute bottom-5 left-5 right-5 z-[2] flex flex-col items-start gap-3"
               >
-                <span
-                  ref={(el: HTMLElement | null) => {
-                    barRefs.current[i] = el;
-                  }}
-                  className="h-[26px] w-[3px] flex-none rounded-[3px] opacity-0"
-                  style={{
-                    background: accentColor,
-                    boxShadow: `0 0 12px color-mix(in srgb, ${accentColor} 60%, transparent)`
-                  }}
-                />
-                <span
-                  ref={(el: HTMLElement | null) => {
-                    textRefs.current[i] = el;
-                  }}
-                  className="overflow-hidden text-ellipsis whitespace-nowrap text-[clamp(1rem,1.4vw,1.4rem)] font-semibold tracking-[0.01em] opacity-0 [text-shadow:0_2px_14px_rgba(0,0,0,0.55)]"
-                  style={{ color: textColor }}
-                >
-                  {item.label}
-                </span>
-              </span>
+                {showLabels && (
+                  <span className="flex min-w-0 items-center gap-3" aria-hidden="true">
+                    <span
+                      ref={(el: HTMLElement | null) => {
+                        barRefs.current[i] = el;
+                      }}
+                      className="h-[26px] w-[3px] flex-none rounded-[3px] opacity-0"
+                      style={{
+                        background: accentColor,
+                        boxShadow: `0 0 12px color-mix(in srgb, ${accentColor} 60%, transparent)`
+                      }}
+                    />
+                    <span
+                      ref={(el: HTMLElement | null) => {
+                        textRefs.current[i] = el;
+                      }}
+                      className="overflow-hidden text-ellipsis whitespace-nowrap text-[clamp(1rem,1.4vw,1.4rem)] font-semibold tracking-[0.01em] opacity-0 [text-shadow:0_2px_14px_rgba(0,0,0,0.55)]"
+                      style={{ color: textColor }}
+                    >
+                      {item.label}
+                    </span>
+                  </span>
+                )}
+                {item.actions && (
+                  <div
+                    onClick={e => e.stopPropagation()}
+                    className={`flex flex-wrap items-center gap-2 transition-all duration-300 ${isActive ? 'pointer-events-auto opacity-100 translate-y-0' : 'pointer-events-none opacity-0 translate-y-2'
+                      }`}
+                  >
+                    {item.actions}
+                  </div>
+                )}
+              </div>
             )}
           </Tag>
         );
