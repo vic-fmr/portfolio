@@ -69,17 +69,19 @@ const hoverUnderlineClass =
 
 export default function Header({ onOpenChat }: HeaderProps) {
   const [isFluxPaused, setIsFluxPaused] = useState(false);
-  const [canRenderFlux, setCanRenderFlux] = useState(false);
+  const [isMobileViewport, setIsMobileViewport] = useState(() =>
+    typeof window !== "undefined" && window.matchMedia("(max-width: 767px)").matches
+  );
   const [localTime, setLocalTime] = useState(() => formatLocalTime(new Date()));
 
   useEffect(() => {
-    const desktopQuery = window.matchMedia("(min-width: 1024px)");
-    const updateViewport = () => setCanRenderFlux(desktopQuery.matches);
+    const mobileQuery = window.matchMedia("(max-width: 767px)");
+    const updateViewport = () => setIsMobileViewport(mobileQuery.matches);
 
     updateViewport();
-    desktopQuery.addEventListener("change", updateViewport);
+    mobileQuery.addEventListener("change", updateViewport);
 
-    return () => desktopQuery.removeEventListener("change", updateViewport);
+    return () => mobileQuery.removeEventListener("change", updateViewport);
   }, []);
 
   useEffect(() => {
@@ -119,22 +121,21 @@ export default function Header({ onOpenChat }: HeaderProps) {
         className="hero-flux-background pointer-events-none absolute inset-0 z-0"
         aria-hidden="true"
       >
-        {canRenderFlux && (
-          <FluxLines
-            className="absolute inset-0"
-            colors={["#881337", "#be123c", "#fda4af", "#fff1f2"]}
-            speed={0.1}
-            turbulence={0.7}
-            shimmer={0.7}
-            rimWidth={0.15}
-            glow={4}
-            mouseStrength={0.5}
-            clickSwirl={false}
-            intro={true}
-            dpr={0.75}
-            paused={isFluxPaused}
-          />
-        )}
+        <FluxLines
+          className="absolute inset-0"
+          colors={["#881337", "#be123c", "#fda4af", "#fff1f2"]}
+          speed={0.1}
+          turbulence={0.7}
+          shimmer={0.7}
+          rimWidth={0.15}
+          glow={4}
+          mouseStrength={0.5}
+          mouseInteraction={!isMobileViewport}
+          clickSwirl={false}
+          intro={true}
+          dpr={isMobileViewport ? 0.5 : 0.75}
+          paused={isFluxPaused}
+        />
       </motion.div>
 
       <motion.div

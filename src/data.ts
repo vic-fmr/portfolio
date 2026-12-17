@@ -45,7 +45,7 @@ export const PROJECTS: Project[] = [
       { name: "Frontend", url: "https://github.com/mxs2/trail-frontend" },
       { name: "Backend", url: "https://github.com/mxs2/trail-backend" },
     ],
-    liveUrl: "https://avanade-trail.vercel.app/"
+    liveUrl: "https://avanade-trail.vercel.app/ "
   },
   {
     id: "jira-ai-integration",
